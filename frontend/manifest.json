@@ -1,0 +1,13 @@
+{
+  "name": "Smart Self-Checkout",
+  "short_name": "SmartCheckout",
+  "description": "Scan products with your camera, pay and go.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d1f",
+  "theme_color": "#0a0d1f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Self-Checkout — Product barcodes</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    /* Plain white page so a phone camera can scan the codes from this screen or a printout */
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; padding: 24px; background: #fff; color: #111; }
+    h1 { margin: 0 0 4px; }
+    p { color: #555; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 14px; padding: 14px; text-align: center; break-inside: avoid; }
+    .card b { display: block; margin-bottom: 6px; }
+    svg { max-width: 100%; height: auto; }
+    button { padding: 8px 16px; border-radius: 999px; border: 1px solid #ccc; background: #f4f4f4; cursor: pointer; margin-bottom: 18px; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <h1>Product barcodes</h1>
+  <p>Open the shopper page on your phone and scan these with the camera.</p>
+  <button onclick="window.print()">🖨 Print</button>
+  <div class="grid" id="grid">Loading…</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      if (!localStorage.getItem('token')) { location.href = '/'; return; }
+      try {
+        const { products } = await api('/products');
+        const grid = document.getElementById('grid');
+        grid.innerHTML = products.map((p, i) => `
+          <div class="card"><b>${escapeHtml(p.emoji)} ${escapeHtml(p.name)}</b><svg id="bc${i}"></svg></div>`).join('');
+        products.forEach((p, i) => {
+          // CODE128 can encode any barcode text, and the scanner reads it
+          try { JsBarcode('#bc' + i, p.barcode, { format: 'CODE128', height: 70, fontSize: 16 }); } catch {}
+        });
+      } catch (err) {
+        document.getElementById('grid').textContent = err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

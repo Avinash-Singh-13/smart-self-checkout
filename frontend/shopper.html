@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0d1f" />
+  <title>Smart Self-Checkout — Shop</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scene"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+  <div class="app">
+    <header class="topbar glass">
+      <div class="brand"><div class="logo">🛒</div><div><span class="store-name">Smart Store</span><small>Hi, <span data-username>Shopper</span></small></div></div>
+      <div class="right">
+        <a class="chip" href="#cart" title="Go to cart">🛒 <b id="cartCount">0</b></a>
+        <a class="btn small" href="#history">🧾 <span class="hide-sm">Orders</span></a>
+        <button class="btn small" onclick="openAccountModal()" title="My account">👤</button>
+        <button class="btn small" onclick="logout()">Log out</button>
+      </div>
+    </header>
+
+    <div class="grid shop">
+      <!-- LEFT: scanner -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div><h2>Scan products</h2><p class="sub">Point your camera at a barcode, or type it in.</p></div>
+          <button class="btn primary" id="cameraBtn">📷 Start camera</button>
+        </div>
+
+        <div class="scanner-box">
+          <div id="reader"></div>
+          <div class="scan-placeholder" id="scanPlaceholder"><div class="big">📷</div>Camera is off<br /><small>Tap “Start camera” to scan barcodes</small></div>
+          <div class="scan-frame hidden" id="scanFrame"><div class="scan-line"></div></div>
+        </div>
+
+        <form id="manualForm" class="row">
+          <input class="input" id="manualCode" placeholder="Enter barcode e.g. 8901234567890" inputmode="numeric" autocomplete="off" maxlength="32" aria-label="Barcode" />
+          <button class="btn" type="submit">Add</button>
+        </form>
+
+        <div id="lastScan"></div>
+
+        <div class="panel-head mt">
+          <div><h2 style="font-size:16px">Store shelf</h2><p class="sub">No barcode handy? Tap a product to add it.</p></div>
+          <select class="input" id="categoryFilter" style="width:auto" aria-label="Category"><option value="">All categories</option></select>
+        </div>
+        <div class="tiles" id="shelf"></div>
+      </section>
+
+      <!-- RIGHT: cart + suggestions -->
+      <div class="grid">
+        <section class="panel glass" id="cart">
+          <div class="panel-head">
+            <div><h2>Your cart</h2><p class="sub">Items update instantly as you scan.</p></div>
+            <button class="btn small" id="clearBtn">Clear</button>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+          <div class="summary">
+            <div class="line"><span>Items</span><span id="sumItems">0</span></div>
+            <div class="line"><span>Subtotal</span><span id="sumSubtotal">₹0.00</span></div>
+            <div class="line"><span>GST</span><span id="sumTax">₹0.00</span></div>
+            <div class="total"><span>Total</span><b id="sumTotal">₹0.00</b></div>
+          </div>
+          <button class="btn primary block mt" id="checkoutBtn" disabled>💳 Checkout</button>
+        </section>
+
+        <section class="panel glass">
+          <h2>✨ You might also need</h2>
+          <p class="sub">Suggestions based on what's in your cart.</p>
+          <div class="recs" id="recs"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel glass mt" id="history">
+      <h2>🧾 Your orders</h2>
+      <p class="sub">Open a receipt to see its QR code. Show it at the exit.</p>
+      <div class="history" id="historyList"></div>
+    </section>
+  </div>
+
+  <div class="modal-bg hidden" id="modalBg"><div class="modal glass" id="modal" role="dialog" aria-modal="true"></div></div>
+
+  <!-- Barcode scanning library (html5-qrcode, similar to QuaggaJS) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/shopper.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0d1f" />
+  <title>Smart Self-Checkout — Vendor dashboard</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scene"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+  <div class="app">
+    <header class="topbar glass">
+      <div class="brand"><div class="logo">🏪</div><div><span class="store-name">Smart Store</span><small><span data-username>Vendor</span> · Vendor</small></div></div>
+      <div class="right">
+        <span class="chip hide-sm live-chip">● Live</span>
+        <a class="btn small" href="/barcodes.html" target="_blank" rel="noopener">🏷 <span class="hide-sm">Barcodes</span></a>
+        <button class="btn small" onclick="openAccountModal()" title="My account">👤</button>
+        <button class="btn small" onclick="logout()">Log out</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs-bar glass" id="tabs" role="tablist">
+      <button data-tab="overview" class="active">📊 <span>Overview</span></button>
+      <button data-tab="inventory">📦 <span>Inventory</span></button>
+      <button data-tab="sales">🧾 <span>Sales</span></button>
+      <button data-tab="exit">🚪 <span>Exit check</span></button>
+      <button data-tab="team">👥 <span>Team</span></button>
+    </nav>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section data-view="overview">
+      <div class="grid stats">
+        <div class="stat glass"><div class="label"><span class="dot" style="color:#7cc4ff;background:#7cc4ff"></span>Total revenue</div><div class="value" id="sRevenue">–</div><div class="hint" id="sTax">–</div></div>
+        <div class="stat glass"><div class="label"><span class="dot" style="color:#4ade9b;background:#4ade9b"></span>Today</div><div class="value" id="sToday">–</div><div class="hint" id="sTodayOrders">–</div></div>
+        <div class="stat glass"><div class="label"><span class="dot" style="color:#b28dff;background:#b28dff"></span>Paid orders</div><div class="value" id="sOrders">–</div><div class="hint" id="sAvg">–</div></div>
+        <div class="stat glass"><div class="label"><span class="dot" style="color:#ffc56b;background:#ffc56b"></span>Stock value</div><div class="value" id="sStock">–</div><div class="hint" id="sLow">–</div></div>
+      </div>
+
+      <div class="grid two mt">
+        <section class="panel glass">
+          <h2>Sales in the last 7 days</h2>
+          <p class="sub" id="sIssues">Hover over a bar to see the amount.</p>
+          <div class="chart" id="chart"></div>
+        </section>
+        <section class="panel glass">
+          <h2>⚠️ Low stock</h2>
+          <p class="sub">Products with 5 or fewer units left.</p>
+          <div class="list" id="lowList"></div>
+          <h2 class="mt" style="font-size:16px">🏆 Best sellers</h2>
+          <div class="list" id="topList" style="margin-top:10px"></div>
+        </section>
+      </div>
+
+      <section class="panel glass mt">
+        <h2>🔄 Recent stock activity</h2>
+        <p class="sub">Every stock change: sales, restocks, refunds and edits.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Time</th><th>Product</th><th>Change</th><th>Stock after</th><th>Reason</th><th>By</th></tr></thead>
+          <tbody id="activityRows"></tbody>
+        </table></div>
+      </section>
+    </section>
+
+    <!-- ============ INVENTORY ============ -->
+    <section data-view="inventory" class="hidden">
+      <section class="panel glass">
+        <div class="panel-head">
+          <div><h2>📦 Inventory</h2><p class="sub">Add, edit, restock or delete products. Each barcode must be unique.</p></div>
+          <div class="row toolbar">
+            <input class="input" id="search" placeholder="Search name or barcode…" aria-label="Search products" />
+            <select class="input" id="invCategory" aria-label="Category"><option value="">All categories</option></select>
+            <button class="btn primary" id="addBtn">＋ Add product</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>Product</th><th>Barcode</th><th>Category</th><th>Price</th><th>GST</th><th>Stock</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ SALES ============ -->
+    <section data-view="sales" class="hidden">
+      <section class="panel glass">
+        <div class="panel-head">
+          <div><h2>🧾 Sales history</h2><p class="sub">Every checkout attempt. Open a receipt or refund an order.</p></div>
+          <button class="btn" id="exportBtn">⬇ Export CSV</button>
+        </div>
+        <form class="filters" id="salesFilters">
+          <select class="input" name="status" aria-label="Status">
+            <option value="">All statuses</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
+            <option value="failed">Failed</option><option value="expired">Expired</option><option value="pending">Pending</option>
+          </select>
+          <label class="inline-label">From <input class="input" type="date" name="from" /></label>
+          <label class="inline-label">To <input class="input" type="date" name="to" /></label>
+          <input class="input" name="search" placeholder="Invoice no, customer name or email" />
+          <button class="btn" type="submit">Filter</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Invoice</th><th>Customer</th><th>Items</th><th>Total</th><th>Method</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody id="salesRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn small" id="prevPage">← Prev</button>
+          <span class="muted" id="pageInfo">Page 1</span>
+          <button class="btn small" id="nextPage">Next →</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ EXIT CHECK ============ -->
+    <section data-view="exit" class="hidden">
+      <div class="grid two">
+        <section class="panel glass">
+          <div class="panel-head">
+            <div><h2>🚪 Exit check</h2><p class="sub">Scan the QR code on the shopper's receipt. Each receipt works only once.</p></div>
+            <button class="btn primary" id="exitCameraBtn">📷 Start camera</button>
+          </div>
+          <div class="scanner-box">
+            <div id="exitReader"></div>
+            <div class="scan-placeholder" id="exitPlaceholder"><div class="big">🔳</div>Camera is off<br /><small>Start the camera, then show the receipt QR</small></div>
+            <div class="scan-frame square hidden" id="exitFrame"><div class="scan-line"></div></div>
+          </div>
+          <form id="exitForm" class="row">
+            <input class="input" id="exitCode" placeholder="…or paste the receipt code (SSC1.…)" autocomplete="off" aria-label="Receipt code" />
+            <button class="btn" type="submit">Check</button>
+          </form>
+        </section>
+        <section class="panel glass">
+          <h2>Result</h2>
+          <p class="sub">The latest scan appears here.</p>
+          <div id="exitResult"><div class="empty"><div class="big">🔳</div>Waiting for a scan…</div></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section data-view="team" class="hidden">
+      <div class="grid two">
+        <section class="panel glass">
+          <h2>👥 Store staff</h2>
+          <p class="sub">Everyone with vendor access. Shoppers sign up by themselves.</p>
+          <div class="list" id="staffList"></div>
+        </section>
+        <section class="panel glass">
+          <h2>Add staff member</h2>
+          <p class="sub">Creates a vendor account. Share the password with them privately.</p>
+          <form id="staffForm" novalidate>
+            <label class="field">Name<input class="input" name="name" required minlength="2" maxlength="80" /></label>
+            <label class="field">Email<input class="input" type="email" name="email" required /></label>
+            <label class="field">Temporary password<input class="input" type="text" name="password" required minlength="8" placeholder="8+ characters, letters and numbers" autocomplete="off" /></label>
+            <button class="btn primary block" type="submit">Create vendor account</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-bg hidden" id="modalBg"><div class="modal glass" id="modal" role="dialog" aria-modal="true"></div></div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/vendor.js"></script>
+</body>
+</html>

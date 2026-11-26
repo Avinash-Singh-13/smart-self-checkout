@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0d1f" />
+  <title>Receipt — Smart Self-Checkout</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scene"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+  <div class="app receipt-page">
+    <header class="topbar glass no-print">
+      <div class="brand"><div class="logo">🧾</div><div>Receipt<small>Tax invoice</small></div></div>
+      <div class="right">
+        <button class="btn small" onclick="window.print()">🖨 <span class="hide-sm">Print / PDF</span></button>
+        <a class="btn small" id="backLink" href="/shopper.html">← Back</a>
+      </div>
+    </header>
+
+    <!-- White "paper" invoice, prints cleanly -->
+    <article class="paper" id="printable">
+      <p class="center muted" id="loading">Loading receipt…</p>
+    </article>
+  </div>
+
+  <!-- QR code generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const user = requireRole();
+    const id = new URLSearchParams(location.search).get('id');
+    if (user && user.role === 'vendor') document.getElementById('backLink').href = '/vendor.html#sales';
+
+    (async () => {
+      const paper = document.getElementById('printable');
+      if (!user) return;
+      if (!/^[a-f0-9]{24}$/.test(id || '')) { paper.innerHTML = '<p class="center">Invalid receipt link.</p>'; return; }
+      try {
+        const { order: o, receiptCode, store } = await api('/transactions/' + id);
+        // GST summary grouped by rate
+        const gst = {};
+        o.items.forEach((i) => { gst[i.taxRate] = gst[i.taxRate] || { taxable: 0, tax: 0 }; gst[i.taxRate].taxable += i.lineTotal; gst[i.taxRate].tax += i.tax; });
+
+        paper.innerHTML = `
+          <div class="paper-head">
+            <div>
+              <h1>${escapeHtml(store.name)}</h1>
+              ${store.address ? `<div>${escapeHtml(store.address)}</div>` : ''}
+              ${store.gstin ? `<div>GSTIN: <span class="mono">${escapeHtml(store.gstin)}</span></div>` : ''}
+            </div>
+            <div class="stamp ${o.status}">${o.status.toUpperCase()}</div>
+          </div>
+          <div class="paper-meta">
+            <div><span>Invoice</span><b class="mono">${escapeHtml(o.invoiceNo || '—')}</b></div>
+            <div><span>Date</span><b>${when(o.paidAt || o.createdAt)}</b></div>
+            <div><span>Customer</span><b>${escapeHtml(o.user ? o.user.name : '')}</b></div>
+            <div><span>Payment</span><b>${o.paymentMethod.toUpperCase()}${o.paymentId ? ` · <span class="mono">${escapeHtml(o.paymentId)}</span>` : ''}</b></div>
+          </div>
+          <table class="paper-table">
+            <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>GST</th><th>Amount</th></tr></thead>
+            <tbody>${o.items.map((i) => `
+              <tr><td>${escapeHtml(i.name)}<div class="mono small-text">${escapeHtml(i.barcode)}</div></td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${i.taxRate}%</td><td>${money(i.lineTotal)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div class="paper-totals">
+            <div><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
+            ${Object.entries(gst).filter(([, g]) => g.tax > 0).map(([rate, g]) => `
+              <div class="muted"><span>CGST ${rate / 2}% + SGST ${rate / 2}% on ${money(g.taxable)}</span><span>${money(g.tax)}</span></div>`).join('')}
+            <div class="grand"><span>Total</span><span>${money(o.total)}</span></div>
+          </div>
+          ${o.status === 'refunded' ? `<div class="notice">Refunded on ${when(o.refundedAt)}: ${escapeHtml(o.refundReason || '')}</div>` : ''}
+          ${receiptCode ? `
+            <div class="qr-box">
+              <div id="qr"></div>
+              <div>
+                <b>Exit pass</b>
+                <p>Show this QR code to staff at the exit.</p>
+                ${o.exitVerifiedAt ? `<span class="badge ok">✓ Verified at exit · ${when(o.exitVerifiedAt)}</span>` : '<span class="badge warn">Not yet scanned</span>'}
+              </div>
+            </div>` : ''}
+          <p class="center muted small-text">Thank you for shopping with us! This is a computer-generated invoice.</p>`;
+
+        if (receiptCode) {
+          if (window.QRCode) new QRCode(document.getElementById('qr'), { text: receiptCode, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+          else document.getElementById('qr').innerHTML = `<div class="mono small-text" style="word-break:break-all;max-width:160px">${escapeHtml(receiptCode)}</div>`;
+        }
+        document.title = `${o.invoiceNo || 'Order'} — ${store.name}`;
+      } catch (err) {
+        paper.innerHTML = `<p class="center">${escapeHtml(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0d1f" />
+  <meta name="description" content="Scan products with your phone, pay and walk out. Smart self-checkout for modern stores." />
+  <title>Smart Self-Checkout — Sign in</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scene"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+  <main class="auth-wrap">
+    <section class="hero">
+      <div class="brand"><div class="logo">🛒</div><div><span id="storeName">Smart Store</span><small>Self-checkout · Scan · Pay · Go</small></div></div>
+      <h1>Skip the queue.<br /><span>Scan, pay &amp; go.</span></h1>
+      <p>Scan products with your phone camera, watch your cart update instantly and pay in seconds. Show the QR receipt at the exit and you're done.</p>
+      <div class="feature-list">
+        <span class="chip">📷 Camera barcode scan</span>
+        <span class="chip">🧾 GST invoice + QR receipt</span>
+        <span class="chip">💳 Card / UPI / Razorpay</span>
+        <span class="chip">📦 Live inventory</span>
+        <span class="chip">✨ Smart suggestions</span>
+      </div>
+    </section>
+
+    <section class="auth-card glass">
+      <div class="segment" id="tabs" role="tablist">
+        <button class="active" data-tab="login" role="tab">Sign in</button>
+        <button data-tab="register" role="tab">Create account</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" novalidate>
+        <h2>Welcome back</h2>
+        <p class="sub muted">Sign in to start shopping or manage your store.</p>
+        <label class="field">Email<input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email" /></label>
+        <label class="field">Password<input class="input" type="password" name="password" required placeholder="••••••••" autocomplete="current-password" /></label>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <div class="demo-box">
+          <b>Demo accounts</b> (password <code>password123</code>)<br />
+          <button type="button" class="btn small" data-demo="shopper@demo.com">🛍️ Shopper</button>
+          <button type="button" class="btn small" data-demo="vendor@demo.com">🏪 Vendor</button>
+        </div>
+      </form>
+
+      <!-- Register form (always a shopper account; vendor accounts are created by a vendor) -->
+      <form id="registerForm" class="hidden" novalidate>
+        <h2>Create account</h2>
+        <p class="sub muted">Shopper account. Store staff accounts are created by the store manager.</p>
+        <label class="field">Full name<input class="input" name="name" required minlength="2" maxlength="80" placeholder="Your name" autocomplete="name" /></label>
+        <label class="field">Email<input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email" /></label>
+        <label class="field">Password<input class="input" type="password" name="password" required minlength="8" placeholder="8+ characters, letters and numbers" autocomplete="new-password" /></label>
+        <button class="btn primary block" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    // Already logged in? go straight to the dashboard
+    const existing = currentUser();
+    if (existing && localStorage.getItem('token')) location.href = existing.role === 'vendor' ? '/vendor.html' : '/shopper.html';
+
+    api('/config').then((c) => { document.getElementById('storeName').textContent = c.storeName; document.title = c.storeName + ' — Sign in'; }).catch(() => {});
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    // Tab switching
+    document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+      loginForm.classList.toggle('hidden', b.dataset.tab !== 'login');
+      registerForm.classList.toggle('hidden', b.dataset.tab !== 'register');
+    }));
+
+    function goToDashboard(data) {
+      saveLogin(data);
+      location.href = data.user.role === 'vendor' ? '/vendor.html' : '/shopper.html';
+    }
+
+    async function submit(form, path) {
+      if (!form.checkValidity()) {
+        const bad = form.querySelector(':invalid');
+        toast(bad.validationMessage || 'Please check the form.', 'warn');
+        return bad.focus();
+      }
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        goToDashboard(await api(path, { method: 'POST', body: Object.fromEntries(new FormData(form)) }));
+      } catch (err) {
+        toast(err.message, 'bad');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loginForm.addEventListener('submit', (e) => { e.preventDefault(); submit(loginForm, '/auth/login'); });
+    registerForm.addEventListener('submit', (e) => { e.preventDefault(); submit(registerForm, '/auth/register'); });
+
+    // One-click demo login
+    document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', () => {
+      loginForm.email.value = b.dataset.demo;
+      loginForm.password.value = 'password123';
+      submit(loginForm, '/auth/login');
+    }));
+  </script>
+</body>
+</html>
