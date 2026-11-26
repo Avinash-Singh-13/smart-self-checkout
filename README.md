@@ -19,6 +19,10 @@ A full-stack retail self-checkout system: shoppers scan products with their phon
 ![Dependencies](https://img.shields.io/badge/dependencies-5-blue?style=flat-square)
 ![Build step](https://img.shields.io/badge/build%20step-none-lightgrey?style=flat-square)
 
+### 🌐 [Live Demo → smart-self-checkout.onrender.com](https://smart-self-checkout.onrender.com)
+
+<sub>Free hosting: the first visit after a quiet period can take ~50 seconds to wake up.</sub>
+
 [Features](#-features) •
 [Quick start](#-quick-start) •
 [Demo](#-try-it-in-2-minutes) •
