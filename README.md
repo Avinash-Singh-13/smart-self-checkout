@@ -24,6 +24,7 @@ A full-stack retail self-checkout system: shoppers scan products with their phon
 <sub>Free hosting: the first visit after a quiet period can take ~50 seconds to wake up.</sub>
 
 [Features](#-features) •
+[Screenshots](#-screenshots) •
 [Quick start](#-quick-start) •
 [Demo](#-try-it-in-2-minutes) •
 [API](#-rest-api) •
@@ -71,6 +72,36 @@ A full-stack retail self-checkout system: shoppers scan products with their phon
 | ⏱️ **Payment timeout** | Unpaid orders expire after 10 minutes and their stock is released. |
 | 🔐 **Tamper-proof** | Razorpay payments and receipt QR codes are verified with HMAC signatures. |
 | 🚦 **Abuse protection** | Rate limits, login lockout, input validation, XSS and CSV-injection escaping. |
+
+---
+
+## 📸 Screenshots
+
+<img src="docs/screenshots/login.jpg" alt="Login page" width="100%"/>
+
+### 🧑‍🛒 Shopper
+<table>
+<tr>
+<td width="50%"><b>Scan &amp; cart</b><br/><img src="docs/screenshots/shopper-cart.jpg" alt="Shopper cart with GST totals" width="100%"/></td>
+<td width="50%"><b>Checkout</b><br/><img src="docs/screenshots/checkout.jpg" alt="Card payment form" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%"><b>Payment successful</b><br/><img src="docs/screenshots/payment-success.jpg" alt="Payment success with invoice number" width="100%"/></td>
+<td width="50%"><b>GST invoice + QR exit pass</b><br/><img src="docs/screenshots/receipt-qr.jpg" alt="Receipt with CGST/SGST split and QR exit pass" width="100%"/></td>
+</tr>
+</table>
+
+### 🏪 Store staff
+<table>
+<tr>
+<td width="50%"><b>Dashboard</b><br/><img src="docs/screenshots/vendor-dashboard.jpg" alt="Vendor dashboard with revenue, sales chart and low stock" width="100%"/></td>
+<td width="50%"><b>Inventory</b><br/><img src="docs/screenshots/inventory.jpg" alt="Inventory table with stock, GST and actions" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%"><b>Sales history</b><br/><img src="docs/screenshots/sales-history.jpg" alt="Sales history with filters, refunds and CSV export" width="100%"/></td>
+<td width="50%"><b>Exit check</b><br/><img src="docs/screenshots/exit-check.jpg" alt="Exit check showing a verified receipt" width="100%"/></td>
+</tr>
+</table>
 
 ---
 
@@ -237,6 +268,7 @@ Use any future expiry date and any CVV.
 │   ├── 📂 js              # api.js (shared helpers), shopper.js, vendor.js
 │   ├── 📂 css             # "liquid glass" UI
 │   └── manifest.json, sw.js, icon.svg   # PWA
+├── 📂 docs/screenshots     # images used in this README
 ├── 📂 tests
 │   └── api.test.js        # end-to-end API tests
 └── .env.example           # settings template
