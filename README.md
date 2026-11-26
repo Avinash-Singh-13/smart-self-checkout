@@ -92,8 +92,8 @@ A full-stack retail self-checkout system: shoppers scan products with their phon
 
 ```bash
 # 1. Get the code
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/Avinash-Singh-13/smart-self-checkout.git
+cd smart-self-checkout
 
 # 2. Install
 npm install
